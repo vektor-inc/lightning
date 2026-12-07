@@ -38,7 +38,7 @@
 	},
 	"homepage": "https://lightning.vektor-inc.co.jp/en/",
 	"devDependencies": {
-		"@babel/core": "^7.29.6",
+		"@babel/core": "^8.1.5",
 		"@babel/preset-env": "^7.29.17",
 		"@playwright/test": "^1.65.2",
 		"@wordpress/env": "^12.3.0",
