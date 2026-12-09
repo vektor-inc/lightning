@@ -2,7 +2,7 @@
 Lightning WordPress theme, Copyright (C) 2015-2026 Vektor,Inc.
 Lightning WordPress theme is licensed under the GPL.
 Tested up to: 7.2
-Stable tag: 15.43.0
+Stable tag: 15.44.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,7 @@ vk-develop@vektor-inc.co.jp
 
 == Changelog ==
 
+v15.44.0
 [ G2/G3 ][ Spec Change ] Update vektor-inc/vk-breadcrumb from 0.2.9 to 0.2.11, wrapping the breadcrumb in a `nav` element with `aria-current="page"` on the current item (adds a `nav` to the HTML), and fixing "&" being output as `&amp;` in the breadcrumb structured data (JSON-LD)
 [ G2 ][ Spec Change ] Let screen reader users jump directly to the breadcrumb as a navigation area, and tell them which page they are currently on
 [ G2 ][ Spec Change ] Sites that rewrite the breadcrumb HTML with the lightning_panListHtml filter should check the breadcrumb display after updating, because the breadcrumb is now wrapped in a nav element and its last item has aria-current
