@@ -377,7 +377,9 @@ class LightningBreadCrumbTest extends WP_UnitTestCase {
 
 			// 指定が無い場合は、関数の戻り値がそのまま出力される.
 			$correct_printed = isset( $value['correct_printed'] ) ? $value['correct_printed'] : $value['correct'];
-			$this->assertEquals( $correct_printed, $printed );
+			// wp_kses() は WordPress のバージョンによって属性の並び順や <meta /> の閉じ方を整形するため、
+			// 意味が同じ HTML は同じ文字列になるよう正規化してから比較する.
+			$this->assertEquals( $this->normalize_html_tags( $correct_printed ), $this->normalize_html_tags( $printed ) );
 
 			if ( ! empty( $value['options'] ) && is_array( $value['options'] ) ) {
 				foreach ( $value['options'] as $option_key => $option_value ) {
@@ -396,6 +398,25 @@ class LightningBreadCrumbTest extends WP_UnitTestCase {
 		update_option( 'page_for_posts', $before_page_for_posts );
 		update_option( 'page_on_front', $before_page_on_front );
 		update_option( 'show_on_front', $before_show_on_front );
+	}
+
+	/**
+	 * HTML タグの属性を並び順に依存しない形へ正規化する（属性名順に並べ、自己閉じの " /" を除く）.
+	 *
+	 * @param string $html HTML 文字列.
+	 * @return string 正規化後の HTML 文字列.
+	 */
+	private function normalize_html_tags( $html ) {
+		return preg_replace_callback(
+			'/<([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^\s>\/=]+(?:="[^"]*")?)*)\s*\/?>/',
+			function ( $matches ) {
+				preg_match_all( '/[^\s>\/=]+(?:="[^"]*")?/', $matches[2], $attributes );
+				$attributes = $attributes[0];
+				sort( $attributes );
+				return '<' . $matches[1] . ( $attributes ? ' ' . implode( ' ', $attributes ) : '' ) . '>';
+			},
+			$html
+		);
 	}
 
 	/**
