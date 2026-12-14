@@ -35,6 +35,8 @@ vk-develop@vektor-inc.co.jp
 
 == Changelog ==
 
+[ G2 ][ Security Fix ] Improve the sanitization and escaping of widget settings
+
 v15.44.0
 [ G2/G3 ][ Spec Change ] Update vektor-inc/vk-breadcrumb from 0.2.9 to 0.2.11, wrapping the breadcrumb in a `nav` element with `aria-current="page"` on the current item (adds a `nav` to the HTML), and fixing "&" being output as `&amp;` in the breadcrumb structured data (JSON-LD)
 [ G2 ][ Spec Change ] Let screen reader users jump directly to the breadcrumb as a navigation area, and tell them which page they are currently on

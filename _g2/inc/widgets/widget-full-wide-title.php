@@ -129,22 +129,51 @@ class LTG_Theme_Full_Wide_Title extends WP_Widget {
 	/*  update
 	/*-------------------------------------------*/
 
+	/**
+	 * 保存済み設定を土台に、入力値を項目ごとに整える。
+	 *
+	 * @param array $new_instance 送信された設定値。
+	 * @param array $old_instance 保存済み設定値。
+	 * @return array 整えた設定値。
+	 */
 	public function update( $new_instance, $old_instance ) {
-		$instance['media_image_id']     = $new_instance['media_image_id'];
+		$instance     = (array) $old_instance;
+		$new_instance = self::default_options( wp_parse_args( (array) $new_instance, array( 'text' => '' ) ) );
+
+		// 保存時は値を整え、属性のエスケープは出力時に行う。
+		$instance['media_image_id']     = absint( $new_instance['media_image_id'] );
 		$instance['title_bg_color']     = sanitize_hex_color( $new_instance['title_bg_color'] );
 		$instance['title_font_color']   = sanitize_hex_color( $new_instance['title_font_color'] );
 		$instance['title']              = wp_kses_post( $new_instance['title'] );
 		$instance['text']               = wp_kses_post( $new_instance['text'] );
-		$instance['title_shadow_use']   = ( ! empty( $new_instance['title_shadow_use'] ) ) ? true : false;
+		$instance['title_shadow_use']   = ! empty( $new_instance['title_shadow_use'] );
 		$instance['title_shadow_color'] = sanitize_hex_color( $new_instance['title_shadow_color'] );
-		$instance['margin_top']         = esc_attr( $new_instance['margin_top'] );
-		$instance['margin_bottom']      = esc_attr( $new_instance['margin_bottom'] );
-		return $new_instance;
+		$instance['margin_top']         = self::sanitize_margin( $new_instance['margin_top'] );
+		$instance['margin_bottom']      = self::sanitize_margin( $new_instance['margin_bottom'] );
+		$instance['bg_parallax']        = ! empty( $new_instance['bg_parallax'] );
+		return $instance;
 	}
 
 	/*-------------------------------------------*/
 	/*  functions
 	/*-------------------------------------------*/
+	/**
+	 * 余白値の最初の宣言だけを取り出し、前後の空白を除く。
+	 *
+	 * @param string $value 余白の設定値.
+	 * @return string 整えた余白値。
+	 */
+	private static function sanitize_margin( $value ) {
+		// 入力例の末尾のセミコロンを許容し、追加の CSS 宣言を取り除く.
+		return trim( explode( ';', sanitize_text_field( $value ), 2 )[0] );
+	}
+
+	/**
+	 * 保存済みの背景色と余白を整え、外枠のスタイルを組み立てる。
+	 *
+	 * @param array $instance 保存済み設定値.
+	 * @return string 属性としてのエスケープ前の CSS。
+	 */
 	public static function widget_outer_style( $instance ) {
 
 		// Get image url from image id
@@ -170,20 +199,26 @@ class LTG_Theme_Full_Wide_Title extends WP_Widget {
 		}
 
 		if ( isset( $instance['margin_top'] ) && $instance['margin_top'] != '' ) {
-			$widget_outer_style .= 'margin-top:' . esc_attr( $instance['margin_top'] ) . ';';
+			$widget_outer_style .= 'margin-top:' . self::sanitize_margin( $instance['margin_top'] ) . ';';
 		}
 		if ( isset( $instance['margin_bottom'] ) && $instance['margin_bottom'] != '' ) {
-			$widget_outer_style .= 'margin-bottom:' . esc_attr( $instance['margin_bottom'] ) . ';';
+			$widget_outer_style .= 'margin-bottom:' . self::sanitize_margin( $instance['margin_bottom'] ) . ';';
 		}
 
 		return $widget_outer_style;
 	}
 
+	/**
+	 * 保存済みの色も検証し、文字のスタイルを組み立てる。
+	 *
+	 * @param array $instance 保存済み設定値。
+	 * @return string 属性としてのエスケープ前の CSS。
+	 */
 	public static function widget_font_style( $instance ) {
 		$widget_font_style = '';
 		// When registerd color
 		if ( ! empty( $instance['title_font_color'] ) ) {
-			$widget_font_style .= 'color:' . $instance['title_font_color'] . ';';
+			$widget_font_style .= 'color:' . sanitize_hex_color( $instance['title_font_color'] ) . ';';
 		} else {
 			// Other（ not registered color）
 			$widget_font_style .= '';
@@ -192,7 +227,7 @@ class LTG_Theme_Full_Wide_Title extends WP_Widget {
 		// Shadow
 		if ( isset( $instance['title_shadow_use'] ) && $instance['title_shadow_use'] ) {
 			if ( ! empty( $instance['title_shadow_color'] ) ) {
-				$widget_font_style .= 'text-shadow:0 0 0.3em ' . $instance['title_shadow_color'];
+				$widget_font_style .= 'text-shadow:0 0 0.3em ' . sanitize_hex_color( $instance['title_shadow_color'] );
 			} else {
 				$widget_font_style .= 'text-shadow:0 0 0.3em #000';
 			}
@@ -204,6 +239,13 @@ class LTG_Theme_Full_Wide_Title extends WP_Widget {
 	/*-------------------------------------------*/
 	/*  widget
 	/*-------------------------------------------*/
+	/**
+	 * 設定値を出力先に合わせてエスケープして表示する。
+	 *
+	 * @param array $args     ウィジェット領域の表示設定。
+	 * @param array $instance 保存済み設定値。
+	 * @return void
+	 */
 	public function widget( $args, $instance ) {
 		$instance = self::default_options( $instance );
 
@@ -239,7 +281,7 @@ class LTG_Theme_Full_Wide_Title extends WP_Widget {
 		echo '<h2 class="widget_ltg_full_wide_title_title" style="' . esc_attr( $this->widget_font_style( $instance ) ) . '">' . wp_kses_post( $instance['title'] ) . '</h2>';
 		// When has sub text
 		if ( ! empty( $instance['text'] ) ) {
-			echo '<p style="' . $this->widget_font_style( $instance ) . '" class="widget_ltg_full_wide_title_caption">' . wp_kses_post( $instance['text'] ) . '</p>';
+			echo '<p style="' . esc_attr( $this->widget_font_style( $instance ) ) . '" class="widget_ltg_full_wide_title_caption">' . wp_kses_post( $instance['text'] ) . '</p>';
 		}
 		echo '</div>';
 		echo $args ['after_widget'];

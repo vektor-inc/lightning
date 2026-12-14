@@ -37,6 +37,13 @@ class WP_Widget_ltg_post_list extends WP_Widget {
 		return $more_link_html;
 	}
 
+	/**
+	 * 投稿一覧を設定値の出力先に合わせてエスケープして表示する。
+	 *
+	 * @param array $args     ウィジェット領域の表示設定。
+	 * @param array $instance 保存済み設定値。
+	 * @return void
+	 */
 	function widget( $args, $instance ) {
 		global $is_contentsarea_posts_widget;
 		$is_contentsarea_posts_widget = true;
@@ -44,10 +51,10 @@ class WP_Widget_ltg_post_list extends WP_Widget {
 			$instance['format'] = 0; }
 
 		echo $args['before_widget'];
-		echo '<div class="pt_' . $instance['format'] . '">';
+		echo '<div class="pt_' . esc_attr( $instance['format'] ) . '">';
 		if ( ! empty( $instance['label'] ) ) {
 			echo $args['before_title'];
-			echo $instance['label'];
+			echo wp_kses_post( $instance['label'] );
 			echo $args['after_title'];
 		} elseif ( ! isset( $instance['label'] ) ) {
 			echo $args['before_title'];
@@ -55,8 +62,12 @@ class WP_Widget_ltg_post_list extends WP_Widget {
 			echo $args['after_title'];
 		}
 
-		$count     = ( isset( $instance['count'] ) && $instance['count'] ) ? $instance['count'] : 10;
-		$post_type = ( isset( $instance['post_type'] ) && $instance['post_type'] ) ? $instance['post_type'] : 'post';
+		$count = ( isset( $instance['count'] ) && $instance['count'] ) ? $instance['count'] : 10;
+		// 保存処理を通していない値も、テンプレート名にパス文字を含めない.
+		$post_type = isset( $instance['post_type'] ) ? sanitize_key( $instance['post_type'] ) : '';
+		if ( '' === $post_type ) {
+			$post_type = 'post';
+		}
 
 		if ( $instance['format'] ) {
 			$this->_taxonomy_init( $post_type );
@@ -142,6 +153,12 @@ class WP_Widget_ltg_post_list extends WP_Widget {
 		return '';
 	}
 
+	/**
+	 * 保存済み設定値を管理フォームに表示する。
+	 *
+	 * @param array $instance 保存済み設定値。
+	 * @return void
+	 */
 	function form( $instance ) {
 		$defaults = array(
 			'count'     => 10,
@@ -176,12 +193,12 @@ class WP_Widget_ltg_post_list extends WP_Widget {
 		<br/>
 		<?php // Title ?>
 		<label for="<?php echo $this->get_field_id( 'label' ); ?>"><?php _e( 'Title:', 'lightning' ); ?></label><br/>
-		<input type="text" id="<?php echo $this->get_field_id( 'label' ); ?>-title" name="<?php echo $this->get_field_name( 'label' ); ?>" value="<?php echo $instance['label']; ?>" />
+		<input type="text" id="<?php echo $this->get_field_id( 'label' ); ?>-title" name="<?php echo $this->get_field_name( 'label' ); ?>" value="<?php echo esc_attr( $instance['label'] ); ?>" />
 		<br/><br />
 
 		<?php // Post Cpunt ?>
 		<label for="<?php echo $this->get_field_id( 'count' ); ?>"><?php _e( 'Display count', 'lightning' ); ?>:</label><br/>
-		<input type="text" id="<?php echo $this->get_field_id( 'count' ); ?>" name="<?php echo $this->get_field_name( 'count' ); ?>" value="<?php echo $instance['count']; ?>" />
+		<input type="text" id="<?php echo $this->get_field_id( 'count' ); ?>" name="<?php echo $this->get_field_name( 'count' ); ?>" value="<?php echo esc_attr( $instance['count'] ); ?>" />
 		<br /><br />
 
 		<?php // Post Type ?>
@@ -209,15 +226,40 @@ class WP_Widget_ltg_post_list extends WP_Widget {
 		<?php
 	}
 
+	/**
+	 * 投稿一覧の設定を項目ごとに整えて保存する。
+	 *
+	 * @param array $new_instance 送信された設定値。
+	 * @param array $old_instance 保存済み設定値。
+	 * @return array 整えた設定値。
+	 */
 	function update( $new_instance, $old_instance ) {
-		$instance              = $old_instance;
-		$instance['format']    = $new_instance['format'];
-		$instance['count']     = $new_instance['count'];
-		$instance['label']     = $new_instance['label'];
-		$instance['post_type'] = ! empty( $new_instance['post_type'] ) ? strip_tags( $new_instance['post_type'] ) : 'post';
+		$instance     = (array) $old_instance;
+		$new_instance = wp_parse_args(
+			(array) $new_instance,
+			array(
+				'format'    => '0',
+				'count'     => 10,
+				'label'     => '',
+				'post_type' => 'post',
+				'terms'     => '',
+				'more_url'  => '',
+				'more_text' => '',
+			)
+		);
+
+		// 見出しやリンクのアイコンは許可し、スクリプトとイベント属性を取り除く。
+		$instance['format']    = in_array( (string) $new_instance['format'], array( '0', '1' ), true ) ? (string) $new_instance['format'] : '0';
+		$instance['count']     = intval( $new_instance['count'] );
+		$instance['label']     = wp_kses_post( $new_instance['label'] );
+		$instance['post_type'] = sanitize_key( $new_instance['post_type'] );
+		// テンプレート名にパスの文字を含めず、空の場合は標準の投稿タイプを使う.
+		if ( empty( $instance['post_type'] ) ) {
+			$instance['post_type'] = 'post';
+		}
 		$instance['terms']     = preg_replace( '/([^0-9,]+)/', '', $new_instance['terms'] );
-		$instance['more_url']  = $new_instance['more_url'];
-		$instance['more_text'] = $new_instance['more_text'];
+		$instance['more_url']  = esc_url_raw( $new_instance['more_url'] );
+		$instance['more_text'] = wp_kses_post( $new_instance['more_text'] );
 		return $instance;
 	}
 }
