@@ -35,6 +35,8 @@ vk-develop@vektor-inc.co.jp
 
 == Changelog ==
 
+[ G3 ][ Spec Change ] Update vektor-inc/vk-swiper from 0.4.1 to 0.4.3 ( Swiper 14.0.6 to 14.5.0 ), including a fix for a blank space sometimes shown instead of the next slide in centered loop sliders
+
 v15.44.1
 [ G2 ][ Security Fix ] Improve the sanitization and escaping of widget settings
 
