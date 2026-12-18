@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dcbccfd39d3ca82be6445a8cca4a899c",
+    "content-hash": "65c68ecc2e2e97245e3a4cf3c1636463",
     "packages": [
         {
             "name": "vektor-inc/font-awesome-versions",
@@ -341,16 +341,16 @@
         },
         {
             "name": "vektor-inc/vk-swiper",
-            "version": "0.4.3",
+            "version": "0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vektor-inc/vk-swiper.git",
-                "reference": "99342183a3e2f806aed17115c8490f19c24e9422"
+                "reference": "a14a0aace01c3014061248849971e3c7f58e719d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vektor-inc/vk-swiper/zipball/99342183a3e2f806aed17115c8490f19c24e9422",
-                "reference": "99342183a3e2f806aed17115c8490f19c24e9422",
+                "url": "https://api.github.com/repos/vektor-inc/vk-swiper/zipball/a14a0aace01c3014061248849971e3c7f58e719d",
+                "reference": "a14a0aace01c3014061248849971e3c7f58e719d",
                 "shasum": ""
             },
             "require-dev": {
@@ -384,9 +384,9 @@
             "description": "swiper for vektor",
             "support": {
                 "issues": "https://github.com/vektor-inc/vk-swiper/issues",
-                "source": "https://github.com/vektor-inc/vk-swiper/tree/0.4.3"
+                "source": "https://github.com/vektor-inc/vk-swiper/tree/0.5.0"
             },
-            "time": "2026-12-18T01:25:34+00:00"
+            "time": "2026-12-18T03:05:34+00:00"
         },
         {
             "name": "vektor-inc/vk-term-color",
@@ -3056,5 +3056,5 @@
     "platform-overrides": {
         "php": "7.4"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }

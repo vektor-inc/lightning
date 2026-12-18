@@ -39,6 +39,8 @@ vk-develop@vektor-inc.co.jp
 [ G2/G3 ][ Spec Change ] Make position: sticky written in your own CSS take effect ( not available in older browsers such as Safari 15 and earlier ). It did not work before because overflow-x: hidden was set on the body element
 [ G3 ][ Spec Change ] Update vektor-inc/vk-swiper from 0.4.1 to 0.4.3 ( Swiper 14.0.6 to 14.5.0 ), including a fix for a blank space sometimes shown instead of the next slide in centered loop sliders
 
+[ G3 ][ Spec Change ] Update vektor-inc/vk-swiper from 0.4.3 to 0.5.0 and register the bundled Swiper as a candidate for shared asset selection
+
 v15.44.1
 [ G2 ][ Security Fix ] Improve the sanitization and escaping of widget settings
 
